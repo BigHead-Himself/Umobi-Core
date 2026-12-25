@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.umobi.lab.tsb" android:versionCode="1" android:versionName="0.1">
+  <application android:label="Umobi ⋅tsb test" android:debuggable="true" android:theme="@android:style/Theme.Material.NoActionBar" android:hardwareAccelerated="true">
+    <activity android:name="app.umobi.lab.TsbActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

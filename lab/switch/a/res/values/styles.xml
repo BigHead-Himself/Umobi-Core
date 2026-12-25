@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- No starting window: the app before stays on the screen until this one has drawn. -->
+  <style name="NoPreview" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowDisablePreview">true</item></style>
+  <!-- See-through: the app before is still drawn underneath. -->
+  <style name="Clear" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowIsTranslucent">true</item><item name="android:windowBackground">@android:color/transparent</item><item name="android:windowDisablePreview">true</item></style>
+</resources>

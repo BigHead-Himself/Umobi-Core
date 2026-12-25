@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.umobi.lab.a" android:versionCode="1" android:versionName="0.1">
+  <queries><package android:name="app.umobi.lab.b"/></queries>
+  <application android:label="Umobi switch A" android:debuggable="true" android:hardwareAccelerated="true">
+    <activity android:name="app.umobi.lab.Plain" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <activity android:name="app.umobi.lab.NoPreview" android:exported="true" android:theme="@style/NoPreview"/>
+    <activity android:name="app.umobi.lab.Clear" android:exported="true" android:theme="@style/Clear"/>
+    <activity android:name="app.umobi.lab.Embed" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar"/>
+    <service android:name="app.umobi.lab.HostService" android:exported="true"/>
+  </application>
+</manifest>

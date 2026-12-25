@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>⋅tsb test</title>
+<style>
+  :root { --bg:#14121a; --panel:#211d2b; --line:#3a3349; --text:#ece8f5; --dim:#a39cb6; --mint:#46d9b4; --purple:#a27bff; --b:46px; --gap:6px; }
+  * { box-sizing:border-box; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:14px/1.35 system-ui,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
+  body { display:flex; flex-direction:column; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  header { display:flex; flex-wrap:wrap; gap:6px; padding:6px; align-items:center; background:var(--panel); border-bottom:1px solid var(--line); }
+  header button, header select { background:#2c2639; color:var(--text); border:1px solid var(--line); border-radius:8px; font:inherit; padding:5px 9px; min-height:34px; }
+  header button.on { background:var(--mint); color:#0c1d18; border-color:var(--mint); }
+  #stage { flex:1; min-height:0; display:grid; grid-template:auto 1fr auto / auto 1fr auto; touch-action:none; }
+  #area { grid-area:2/2; min:0; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px; padding:8px; overflow:hidden; transform-origin:50% 40%; }
+  #shelf { display:flex; gap:var(--gap); padding:6px; background:#8a63ff26; border:1px solid #8a63ff55; border-radius:14px; margin:4px; justify-content:center; }
+  #shelf[data-edge=left] { grid-area:2/1; flex-direction:column; } #shelf[data-edge=right] { grid-area:2/3; flex-direction:column; }
+  #shelf[data-edge=top] { grid-area:1/1/2/4; } #shelf[data-edge=bottom] { grid-area:3/1/4/4; }
+  #shelf[data-align=start] { justify-content:flex-start; } #shelf[data-align=end] { justify-content:flex-end; }
+  .m { min-width:var(--b); height:var(--b); border-radius:10px; background:#2c2639; border:1px solid var(--line); display:grid; place-items:center; font-size:12px; font-weight:600; padding:0 4px; position:relative; }
+  .m.held { background:var(--purple); color:#130b26; border-color:#fff; } .m.armed { background:#4b3a78; border-color:var(--purple); box-shadow:inset 0 0 0 2px var(--purple); }
+  .m.pinned::after { content:"finger 1"; position:absolute; bottom:-7px; font-size:9px; background:#fff; color:#000; border-radius:6px; padding:0 4px; }
+  #tiles { flex:1; display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:1fr; gap:6px; min-height:0; }
+  .t { border-radius:10px; background:var(--panel); border:1px solid var(--line); display:grid; place-items:center; color:var(--dim); font-size:15px; min-height:0; }
+  .t.sel { background:#1f4a40; border-color:var(--mint); color:#fff; } .t.goal { background:var(--mint); color:#06120e; font-weight:700; }
+  #pad { height:26%; border-radius:10px; border:1px dashed var(--line); background:#1a1722; width:100%; touch-action:none; }
+  #say { padding:6px 8px; min-height:52px; color:var(--dim); background:var(--panel); border-top:1px solid var(--line); white-space:pre-line; font-size:13px; }
+  #say b { color:var(--text); }
+  #menu { position:fixed; background:#2c2639; border:1px solid var(--purple); border-radius:10px; padding:4px; display:none; } #menu div { padding:8px 14px; }
+  #results { position:fixed; inset:0; background:var(--bg); padding:14px; overflow:auto; display:none; touch-action:pan-y; } table { border-collapse:collapse; } td,th { border:1px solid var(--line); padding:5px 8px; text-align:left; }
+  body.trial #pad { display:none; }
+</style>
+<header>
+  <button id="free" class="on">Free</button><button id="trial">Trial</button>
+  <select id="edge" aria-label="Edge"><option>left<option>right<option selected>bottom<option>top</select>
+  <select id="align" aria-label="Place along the edge"><option value="start">start<option value="center" selected>middle<option value="end">end</select>
+  <select id="how" aria-label="Way"><option value="hold">hold and tap<option value="tap">tap, then tap<option value="slide">slide</select>
+  <select id="size" aria-label="Button size"><option value="40">small<option value="46" selected>medium<option value="56">large</select>
+  <button id="all">All 12</button><button id="show">Results</button>
+</header>
+<div id="stage">
+  <div id="shelf" data-edge="bottom" data-align="center"></div>
+  <div id="area"><div id="tiles"></div><canvas id="pad"></canvas></div>
+</div>
+<div id="say"></div><div id="menu"><div>Open</div><div>Rename</div><div>Delete</div></div><div id="results"></div>
+<script type="module" src="page.js"></script>
+</html>
