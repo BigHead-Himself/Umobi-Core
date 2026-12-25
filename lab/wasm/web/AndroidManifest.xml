@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.umobi.lab.wasmweb" android:versionCode="1" android:versionName="0.1">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <application android:label="Umobi wasm in the web engine" android:debuggable="true">
+    <activity android:name="app.umobi.lab.WasmWeb" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar"/>
+  </application>
+</manifest>

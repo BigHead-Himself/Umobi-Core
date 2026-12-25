@@ -1,0 +1,30 @@
+[package]
+name = "lab-shell"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "An Umobi page drawn by Rust alone inside a small Java shell: the desktop's prototype window as it is, or a page made for a phone. Start time, frame times, touch, typing, being shown inside another app."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+umodo-shell = { git = "https://github.com/BigHead-Himself/Umodo-Core", branch = "main" }
+umodo-layout = { git = "https://github.com/BigHead-Himself/Umodo-Core", branch = "main" }
+# Not used here: umodo-shell brings it along for its desktop program, and on Android it has to be told which kind of activity there is.
+eframe = { version = "0.37", default-features = false, features = ["android-game-activity"] }
+egui = { version = "0.37", features = ["default_fonts"] }
+egui-wgpu = "0.37"
+wgpu = { version = "30", features = ["vulkan", "gles"] }
+pollster = "1"
+ndk = { version = "0.9", features = ["rwh_06"] }
+raw-window-handle = "0.6"
+jni-sys = "0.3"
+libc = "0.2"
+
+[workspace]
+
+[profile.release]
+debug = false
+strip = true
+lto = "thin"

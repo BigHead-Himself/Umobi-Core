@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><body style="background:#14121a;color:#ddd;font:14px monospace"><pre id="out"></pre><script>
+const say = s => { out.textContent += s + '\n'; window.Lab ? Lab.log(s) : console.log(s) }
+const wasi = m => {   // the few things Rust's standard library asks of the system here
+  const v = () => new DataView(m().buffer)
+  return new Proxy({}, { get: (_, name) => (...a) => {
+    if (name === 'clock_time_get') v().setBigUint64(a[2], BigInt(Math.round(performance.now() * 1e6)) + 1000000000n, true)
+    else if (name === 'environ_sizes_get' || name === 'args_sizes_get') { v().setUint32(a[0], 0, true); v().setUint32(a[1], 0, true) }
+    else if (name === 'random_get') new Uint8Array(m().buffer, a[0], a[1]).forEach((_, i, b) => b[i] = i * 73 + 41)
+    else if (name === 'fd_write') { let n = 0; for (let i = 0; i < a[2]; i++) n += v().getUint32(a[1] + i * 8 + 4, true); v().setUint32(a[3], n, true) }
+    return 0 } })
+}
+const ask = (page, time, scroll) => {   // guest::Ask as postcard writes it
+  const b = new Uint8Array(25), v = new DataView(b.buffer); b[0] = page; v.setFloat64(1, time, true); [411, 800, 1.75, scroll].forEach((x, i) => v.setFloat32(9 + 4 * i, x, true)); return b
+}
+const mid = (t, k = .5) => t.toSorted((a, b) => a - b)[Math.floor(t.length * k)].toFixed(2)
+;(async () => {
+  let t = performance.now(), mem; const bytes = await (await fetch('guest.wasm')).arrayBuffer(); const read = performance.now() - t; t = performance.now()
+  const { instance } = await WebAssembly.instantiate(bytes, { wasi_snapshot_preview1: wasi(() => mem) }); const e = instance.exports; mem = e.memory; e._initialize?.()
+  say(`web engine: read in ${read.toFixed(0)} ms, ready after ${(performance.now() - t).toFixed(0)} ms more; ${navigator.userAgent.match(/Chrome\/\S+/)}`)
+  for (const [page, name] of ['List', 'Canvas', 'Described', 'Data'].entries()) {
+    const times = [], cross = []; let size = 0; const start = performance.now()
+    while (times.length < 8 || performance.now() - start < 2000 && times.length < 600) {
+      const n = times.length, a = ask(page, 1 + n / 60, 1000 + n * 13), t = performance.now()
+      const at = e.buffer(a.length); new Uint8Array(mem.buffer, at, a.length).set(a); const r = BigInt.asUintN(64, e.frame()), o = new Uint8Array(mem.buffer, Number(r >> 32n), Number(r & 0xffffffffn)); times.push(performance.now() - t); size = o.length
+      if (window.Lab && page !== 3 && n < 40) { const t = performance.now(); Lab.put(new TextDecoder('latin1').decode(o)); cross.push(performance.now() - t) }
+    }
+    say(`  ${name}: first ${times[0].toFixed(2)} ms, then ${mid(times)} median, ${mid(times, .95)} at 95 of 100; ${Math.floor(size / 1024)} KB${cross.length ? `; handing it to the app ${mid(cross)} ms` : ''}`)
+    await new Promise(r => setTimeout(r, 50))
+  }
+  say('  done')
+})().catch(e => say('failed: ' + e))
+</script>

@@ -1,0 +1,2 @@
+lab/wasm/web/index.html index.html
+target/guest/wasm32-wasip1/release/guest.wasm guest.wasm

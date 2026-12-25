@@ -1,0 +1,21 @@
+[package]
+name = "lab-keyboard"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "The Rust half of the lab's keyboard: hotstrings and hotkeys, matched by the same kind of code as on the desktop."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+jni-sys = "0.3"
+
+[workspace]
+
+[profile.release]
+debug = false
+strip = true
+opt-level = "z"
+lto = true
+panic = "abort"

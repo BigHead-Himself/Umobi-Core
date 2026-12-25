@@ -1,0 +1,26 @@
+[package]
+name = "guest"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "An app as an Umobi user app would be: frames in, triangles out (the desktop's hand-over contract), or a short description of its page instead of triangles."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+umodo-sdk = { git = "https://github.com/BigHead-Himself/Umodo-Core", branch = "main" }
+egui = { version = "0.37", features = ["default_fonts", "bytemuck"] }
+bytemuck = "1"
+postcard = { version = "1", features = ["use-std"] }
+serde = { version = "1", features = ["derive"] }
+
+[workspace]
+
+[profile.release]
+debug = false
+strip = true
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

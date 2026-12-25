@@ -1,0 +1,3 @@
+# The shared crates come from the private Umodo-Core repository: fetched with git itself, which has the login.
+[net]
+git-fetch-with-cli = true

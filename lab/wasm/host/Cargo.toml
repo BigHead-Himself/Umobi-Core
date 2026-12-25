@@ -1,0 +1,24 @@
+[package]
+name = "lab-wasm"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "How fast a wasm app is on a phone: an interpreter (wasmi), Wasmtime's own (Pulley), compiled on the device (Cranelift, 64-bit only), and the same code compiled by Rust. Runs from adb, without an app."
+
+[dependencies]
+guest = { path = "../guest" }
+postcard = { version = "1", features = ["use-std"] }
+umodo-sdk = { git = "https://github.com/BigHead-Himself/Umodo-Core", branch = "main" }
+wasmi = "2"
+wasmtime = { version = "52", default-features = false, features = ["runtime", "std", "pulley"] }
+
+[features]
+default = ["compile"]
+# Wasmtime's compiler: not for 32-bit phones, which it has no machine code for.
+compile = ["wasmtime/cranelift", "wasmtime/parallel-compilation"]
+
+[workspace]
+
+[profile.release]
+debug = false
+strip = true

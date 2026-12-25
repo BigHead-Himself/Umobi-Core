@@ -3,3 +3,4 @@ tools/local.env
 results/private/
 *.idsig
 __pycache__/
+lab/*/app/lib/

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.umobi.lab.shell" android:versionCode="1" android:versionName="0.1">
+  <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+  <application android:label="Umobi Rust page" android:debuggable="true" android:hardwareAccelerated="true" android:extractNativeLibs="false">
+    <activity android:name="app.umobi.lab.Page" android:exported="true" android:theme="@style/Page" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|density|uiMode" android:windowSoftInputMode="adjustResize|stateAlwaysHidden">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <service android:name="app.umobi.lab.HostService" android:exported="true"/>
+  </application>
+</manifest>

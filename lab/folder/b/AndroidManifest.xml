@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.umobi.lab.folder.b" android:versionCode="1" android:versionName="0.1">
+  <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+  <application android:label="Umobi folder B" android:debuggable="true">
+    <activity android:name="app.umobi.lab.Folder" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar" android:launchMode="singleTask">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

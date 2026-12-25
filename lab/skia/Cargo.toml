@@ -1,0 +1,16 @@
+[package]
+name = "lab-skia"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Does Skia build for the phone's processor, and how long does it take there to draw a menu: on the processor, and on the graphics chip? Runs from adb, without an app."
+
+[dependencies]
+skia-safe = { version = "0.157", features = ["gl", "textlayout"] }
+khronos-egl = { version = "6", features = ["dynamic"] }
+
+[workspace]
+
+[profile.release]
+debug = false
+strip = true
