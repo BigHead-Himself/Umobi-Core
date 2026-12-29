@@ -68,6 +68,8 @@ If the app may use all files, the main folder is `Umobi` in the phone's shared s
 
 Android SDK (platform 36 or newer, build-tools, platform-tools), the NDK (r30) and Rust with the targets `armv7-linux-androideabi`, `aarch64-linux-android`, `x86_64-linux-android` (and `aarch64-apple-ios` on a Mac), a JDK 17 or newer, Node, Python with `av` and `numpy`. Set `ANDROID_HOME` and `JAVA_HOME`, or write them into `tools/local.env` (`NAME=value` lines; not in git).
 
+`KEYSTORE`, set the same way, is the file with the key that signs the APKs (password `android`). Without it, one is made in `target/`. A phone only takes an update that was signed with the key of the installed app, so it is better kept outside of the checkout.
+
 The labs are built like this:
 
 ```sh
