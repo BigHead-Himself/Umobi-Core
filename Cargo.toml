@@ -10,20 +10,20 @@ publish = false
 
 [workspace.dependencies]
 umobi = { path = "crates/umobi" }
-bindcore = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
-metalcore = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
-umodo-apps = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
-umodo-core = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
-umodo-demo = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
-umodo-formats = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
-umodo-sdk = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
-umodo-shell = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
-umodo-tracker = { git = "https://github.com/BigHead-Himself/Umodo-Tracker", rev = "f8ffcf1b81ad36359452f614916708cb8363cbe4" }
-umodo-calendar = { git = "https://github.com/BigHead-Himself/Umodo-Calendar", rev = "a27818555d2377e7ef4ce541f0bbf29fb2bf2ff4" }
-umodo-training = { git = "https://github.com/BigHead-Himself/Umodo-Training", rev = "04f1505a8283ae837d3167c6ef52af788e08a969" }
-umodo-mofoods = { git = "https://github.com/BigHead-Himself/Umodo-Mofoods", rev = "da9563745e3f99b32ee874b71f265f708ecda1cb" }
-umodo-drawdoo = { git = "https://github.com/BigHead-Himself/Umodo-Drawdoo", rev = "ba35b7bf27dd44d42f711d6008fcb62704b17bce" }
-umodo-mindoo = { git = "https://github.com/BigHead-Himself/Umodo-Mindoo", rev = "27231da2971d64bb7f3ba542f99c02e6f43c2079" }
+bindcore = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "0fc08b93d865bab70e549d7dfc41e0fd98957d9b" }
+metalcore = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "0fc08b93d865bab70e549d7dfc41e0fd98957d9b" }
+umodo-apps = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "0fc08b93d865bab70e549d7dfc41e0fd98957d9b" }
+umodo-core = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "0fc08b93d865bab70e549d7dfc41e0fd98957d9b" }
+umodo-demo = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "0fc08b93d865bab70e549d7dfc41e0fd98957d9b" }
+umodo-formats = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "0fc08b93d865bab70e549d7dfc41e0fd98957d9b" }
+umodo-sdk = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "0fc08b93d865bab70e549d7dfc41e0fd98957d9b" }
+umodo-shell = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "0fc08b93d865bab70e549d7dfc41e0fd98957d9b" }
+umodo-tracker = { git = "https://github.com/BigHead-Himself/Umodo-Tracker", rev = "0073ffc7215a69d4b1c7abd09bbccdcbf33f8c8b" }
+umodo-calendar = { git = "https://github.com/BigHead-Himself/Umodo-Calendar", rev = "46a037a12fa4f4def8501ffa505136473606fce2" }
+umodo-training = { git = "https://github.com/BigHead-Himself/Umodo-Training", rev = "4debed498860afa80dd808e97e8478401970b7d8" }
+umodo-mofoods = { git = "https://github.com/BigHead-Himself/Umodo-Mofoods", rev = "4769993a58cef21b8356b207144c3685bc2fb20c" }
+umodo-drawdoo = { git = "https://github.com/BigHead-Himself/Umodo-Drawdoo", rev = "97302773511ba693e5643b31238261f6a43fcc35" }
+umodo-mindoo = { git = "https://github.com/BigHead-Himself/Umodo-Mindoo", rev = "7f56a926baeac53fc5aa6de929ca73bd05d56bc3" }
 
 [profile.dev]
 opt-level = 1
