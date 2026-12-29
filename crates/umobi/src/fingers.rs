@@ -26,6 +26,8 @@ pub struct Touch {
 pub struct Held {
     pub mods: Modifiers,
     pub right: bool,
+    /// A key that leads others: with it, a finger that moves drags, as for jumping and diving.
+    pub lead: bool,
 }
 
 /// How far a finger may stray and still taps.
@@ -144,8 +146,8 @@ impl Fingers {
                 }
                 let far = first && self.from.distance(t.at) > NEAR;
                 match self.doing {
-                    Doing::Waits { .. } if first && (far || drags && !self.held.right) => {
-                        if self.held.right || drags {
+                    Doing::Waits { .. } if first && (far || drags && !self.held.right && !self.held.lead) => {
+                        if self.held.right || self.held.lead || drags {
                             if !far && was == t.at {
                                 return came;
                             }
@@ -161,9 +163,10 @@ impl Fingers {
                         }
                     }
                     Doing::Long if far => {
-                        self.doing = Doing::Drags(PointerButton::Primary);
+                        let b = if self.held.right && self.held.lead { PointerButton::Secondary } else { PointerButton::Primary };
+                        self.doing = Doing::Drags(b);
                         self.at = t.at;
-                        out.extend([self.button(self.from, PointerButton::Primary, true), Event::PointerMoved(t.at)]);
+                        out.extend([self.button(self.from, b, true), Event::PointerMoved(t.at)]);
                     }
                     Doing::Drags(_) if first => {
                         self.at = t.at;
@@ -321,12 +324,18 @@ mod tests {
     #[test]
     fn rm_and_modifiers_change_the_next_gesture() {
         let (mut f, mut out) = (Fingers::default(), vec![]);
-        let held = Held { mods: Modifiers::CTRL, right: true };
+        let held = Held { mods: Modifiers::CTRL, right: true, lead: false };
         f.touch(t(0, Phase::Down, 50.0, 50.0, 1.0), held, false, &mut out);
         f.touch(t(0, Phase::Move, 90.0, 50.0, 1.1), held, false, &mut out);
         f.touch(t(0, Phase::Up, 90.0, 50.0, 1.2), held, false, &mut out);
         assert!(matches!(out[0], Event::ModifiersChanged(m) if m.ctrl));
         assert!(out.iter().any(|e| matches!(e, Event::PointerButton { button: PointerButton::Secondary, modifiers, .. } if modifiers.ctrl)));
         assert!(matches!(f.later().last(), Some(Event::ModifiersChanged(m)) if !m.ctrl));
+        // With a key that leads, what would scroll drags.
+        out.clear();
+        let held = Held { lead: true, ..Default::default() };
+        f.touch(t(0, Phase::Down, 50.0, 50.0, 2.0), held, false, &mut out);
+        f.touch(t(0, Phase::Move, 50.0, 90.0, 2.1), held, false, &mut out);
+        assert!(matches!(out[1], Event::PointerButton { button: PointerButton::Primary, pressed: true, .. }), "{out:?}");
     }
 }

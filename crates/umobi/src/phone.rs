@@ -272,7 +272,7 @@ impl Phone {
                     if t.phase == Phase::Down {
                         self.slid.push(t.finger);
                     }
-                    self.on_page(t, drags);
+                    self.on_page(t, drags, true);
                 }
                 Did::System => {
                     self.own = true;
@@ -282,8 +282,8 @@ impl Phone {
         }
     }
 
-    /// A finger on the page itself.
-    fn on_page(&mut self, t: Touch, drags: bool) {
+    /// A finger on the page itself. `slid`: it came from a button, and is on its way up from there.
+    fn on_page(&mut self, t: Touch, drags: bool, slid: bool) {
         if self.menus.touch(t, self.scale, &self.core) {
             return;
         }
@@ -293,6 +293,7 @@ impl Phone {
             self.came = Some((t.time, 0));
         }
         let mut held = self.umokey.held();
+        held.lead &= !slid;
         // While tiling, Shift is what has turned it on.
         if self.is_tiling() {
             held.mods.shift = false;
@@ -334,7 +335,7 @@ impl Phone {
                         self.slid.retain(|f| *f != t.finger);
                     }
                 }
-                None => self.on_page(t, drags),
+                None => self.on_page(t, drags, false),
             }
             if t.phase == Phase::Down && self.came.is_some() {
                 break;

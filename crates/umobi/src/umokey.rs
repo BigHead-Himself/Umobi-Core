@@ -287,7 +287,7 @@ impl Umokey {
     /// What the buttons make of a gesture on the app.
     pub fn held(&self) -> Held {
         let has = |c: Cap| self.lit.contains(&c) || self.on.iter().any(|o| o.cap == c);
-        Held { mods: Modifiers { alt: has(Cap::Alt), ctrl: has(Cap::Ctrl), shift: has(Cap::Shift), mac_cmd: false, command: has(Cap::Ctrl) }, right: has(Cap::Rm) }
+        Held { mods: Modifiers { alt: has(Cap::Alt), ctrl: has(Cap::Ctrl), shift: has(Cap::Shift), mac_cmd: false, command: has(Cap::Ctrl) }, right: has(Cap::Rm), lead: has(Cap::Esc) || has(Cap::Top) }
     }
 
     pub fn is_lit(&self, c: Cap) -> bool {
