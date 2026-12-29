@@ -127,7 +127,7 @@ fn tell(t: Tell<Window>) {
     }
 }
 
-/// `folder`: the main one. `own`: the app's, or nothing if that is the main one. `how`: words for tests, such as "demo".
+/// `folder`: the main one. `own`: the app's, or nothing if that is the main one. `how`: words for tests: "empty" keeps a folder empty that would be filled with made-up data.
 unsafe extern "system" fn start(env: *mut JNIEnv, _: jclass, folder: jbyteArray, own: jbyteArray, how: jbyteArray) {
     let (folder, own, how) = unsafe { (text(env, folder), text(env, own), text(env, how)) };
     if PAGE.get().is_some() {
@@ -142,12 +142,14 @@ unsafe extern "system" fn start(env: *mut JNIEnv, _: jclass, folder: jbyteArray,
     let which = WHICH.get().expect("the app")();
     let run = move || {
         let root = std::path::PathBuf::from(&folder);
-        if how.split(' ').any(|w| w == "demo") && !root.join("umodo.json").exists() {
-            #[cfg(feature = "demo")]
+        #[cfg(feature = "demo")]
+        if !how.split(' ').any(|w| w == "empty") && !root.join("umodo.json").exists() {
             if let Err(e) = umodo_demo::make(&root) {
                 log(&format!("the made-up data: {e}"));
             }
         }
+        #[cfg(not(feature = "demo"))]
+        let _ = how;
         let own = Some(std::path::PathBuf::from(own)).filter(|o| !o.as_os_str().is_empty());
         run(Start { which, root, own, device: Arc::new(Droid), shared, bell: Bell::new(tx), rx, now, log });
     };

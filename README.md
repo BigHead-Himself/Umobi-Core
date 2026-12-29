@@ -26,9 +26,8 @@ Set up the tools as [below](#set-up). The core and the main apps come from their
 
 ```sh
 bash tools/umobi.sh core arm64-v8a                    # -> target/umobi-core.apk; more than one ABI may follow
-DEMO=1 bash tools/umobi.sh calendar arm64-v8a x86_64  # it can fill an empty folder with made-up data
+DEMO=1 bash tools/umobi.sh calendar arm64-v8a x86_64  # it fills an empty folder with made-up data, whose clock stands still
 adb install -r target/umobi-calendar.apk
-adb shell am start -n app.umobi.calendar/app.umobi.Umobi --es how demo
 bash tools/ios.sh core                                # on a Mac: the library and ios/Umobi.xcodeproj
 ```
 

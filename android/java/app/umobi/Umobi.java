@@ -31,7 +31,7 @@ import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 
 /** The one page of an Umobi app.
- *  For tests: am start -n <package>/app.umobi.Umobi --es how demo [--ez ask false] [--es open calendar/explore] */
+ *  For tests: am start -n <package>/app.umobi.Umobi [--es how empty] [--ez ask false] [--es open calendar/explore] */
 public class Umobi extends Activity implements RustView.Does {
   RustView view; FrameLayout around; MediaPlayer player; int notes; WindowInsets last;
 
