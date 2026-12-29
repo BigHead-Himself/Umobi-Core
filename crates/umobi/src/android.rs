@@ -127,9 +127,9 @@ fn tell(t: Tell<Window>) {
     }
 }
 
-/// `folder`: the main one. `how`: words for tests, such as "demo".
-unsafe extern "system" fn start(env: *mut JNIEnv, _: jclass, folder: jbyteArray, how: jbyteArray) {
-    let (folder, how) = unsafe { (text(env, folder), text(env, how)) };
+/// `folder`: the main one. `own`: the app's, or nothing if that is the main one. `how`: words for tests, such as "demo".
+unsafe extern "system" fn start(env: *mut JNIEnv, _: jclass, folder: jbyteArray, own: jbyteArray, how: jbyteArray) {
+    let (folder, own, how) = unsafe { (text(env, folder), text(env, own), text(env, how)) };
     if PAGE.get().is_some() {
         return;
     }
@@ -148,7 +148,8 @@ unsafe extern "system" fn start(env: *mut JNIEnv, _: jclass, folder: jbyteArray,
                 log(&format!("the made-up data: {e}"));
             }
         }
-        run(Start { which, root, device: Arc::new(Droid), shared, bell: Bell::new(tx), rx, now, log });
+        let own = Some(std::path::PathBuf::from(own)).filter(|o| !o.as_os_str().is_empty());
+        run(Start { which, root, own, device: Arc::new(Droid), shared, bell: Bell::new(tx), rx, now, log });
     };
     // Laying out deep pages needs more than a thread usually gets.
     let _ = std::thread::Builder::new().name("umobi-page".into()).stack_size(8 << 20).spawn(run);
@@ -224,7 +225,7 @@ pub fn load(vm: *mut JavaVM, which: fn() -> Which) -> jint {
         }
         let method = |name: &std::ffi::CStr, signature: &std::ffi::CStr, f: *mut c_void| JNINativeMethod { name: name.as_ptr() as *mut c_char, signature: signature.as_ptr() as *mut c_char, fnPtr: f };
         let all = [
-            method(c"start", c"([B[B)V", start as *mut c_void),
+            method(c"start", c"([B[B[B)V", start as *mut c_void),
             method(c"surface", c"(Landroid/view/Surface;IIF)V", surface as *mut c_void),
             method(c"gone", c"()V", gone as *mut c_void),
             method(c"touch", c"(IIFFJ)V", touch as *mut c_void),

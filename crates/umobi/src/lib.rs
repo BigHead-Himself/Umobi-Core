@@ -42,8 +42,9 @@ pub fn core_apps(names: &[&str]) -> Vec<Make> {
     umodo_apps::all().into_iter().filter(|m| names.contains(&m().manifest().name.as_str())).collect()
 }
 
-/// What even the smallest one has: files, a page and a canvas (both Idex's), and settings.
-pub const LEAST: &[&str] = &["explorer", "idex", "settings"];
+/// What even the smallest one has: the way to its areas and to other Umobi apps, files, a page and a canvas (both Idex's), and
+/// settings.
+pub const LEAST: &[&str] = &["launcher", "explorer", "idex", "settings"];
 
 impl Which {
     /// Umobi Dev: what to start an app of one's own from.
@@ -77,8 +78,8 @@ macro_rules! app {
         }
         #[cfg(target_os = "ios")]
         #[unsafe(no_mangle)]
-        pub extern "C" fn umobi_start(folder: *const std::ffi::c_char, wants: $crate::apple::Want) {
-            $crate::apple::start(|| $which, folder, wants)
+        pub extern "C" fn umobi_start(folder: *const std::ffi::c_char, own: *const std::ffi::c_char, wants: $crate::apple::Want) {
+            $crate::apple::start(|| $which, folder, own, wants)
         }
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         pub fn which() -> $crate::Which {

@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
 /** Everything Rust can't get from Android without Java: a surface, the fingers with their times, and the text of keyboards. */
 public class RustView extends SurfaceView implements SurfaceHolder.Callback {
   static { System.loadLibrary("umobi"); }
-  static native void start(byte[] folder, byte[] how);
+  static native void start(byte[] folder, byte[] own, byte[] how);
   static native void surface(Surface s, int w, int h, float scale);
   static native void gone();
   static native void touch(int action, int finger, float x, float y, long at);

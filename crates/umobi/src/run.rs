@@ -53,6 +53,8 @@ impl<G> Bell<G> {
 pub struct Start<G: Ground> {
     pub which: crate::Which,
     pub root: PathBuf,
+    /// The app's own folder, if the main one is shared.
+    pub own: Option<PathBuf>,
     pub device: Arc<dyn Device>,
     pub shared: Arc<Shared>,
     pub bell: Bell<G>,
@@ -63,11 +65,11 @@ pub struct Start<G: Ground> {
 }
 
 pub fn run<G: Ground + PartialEq + Send + 'static>(s: Start<G>) {
-    let Start { which, root, device, shared, bell, rx, now, log } = s;
+    let Start { which, root, own, device, shared, bell, rx, now, log } = s;
     let began = now();
     let ring = { let b = bell.clone(); Arc::new(move || b.ring()) };
     let light = shared.clone();
-    let mut phone = match Phone::new(which, root, device, shared, ring) {
+    let mut phone = match Phone::new(which, root, own, device, shared, ring) {
         Ok(p) => p,
         Err(e) => return log(&format!("it can't start: {e}")),
     };

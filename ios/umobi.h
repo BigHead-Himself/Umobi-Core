@@ -6,8 +6,8 @@
 /// Does what a word asks for ("open", "copy", "notify", "sound", "buzz", "keyboard", "around", "log"). Called from any thread.
 typedef void (*umobi_want)(const char *what, const uint8_t *with, size_t length);
 
-/// Starts the page's own thread. `folder`: the main folder.
-void umobi_start(const char *folder, umobi_want wants);
+/// Starts the page's own thread. `folder`: the main folder. `own`: the app's, or "" if that is the main one.
+void umobi_start(const char *folder, const char *own, umobi_want wants);
 /// The view's CAMetalLayer, its size in pixels, and how many pixels a point has.
 void umobi_surface(void *layer, uint32_t width, uint32_t height, float scale);
 /// Before the app goes to the background.

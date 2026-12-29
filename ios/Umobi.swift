@@ -12,10 +12,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
   func application(_ app: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     // The folder that all Umobi apps share, once they are in one app group; until then one of its own.
     let files = FileManager.default
-    let shared = files.containerURL(forSecurityApplicationGroupIdentifier: "group.org.umobi") ?? files.urls(for: .documentDirectory, in: .userDomainMask)[0]
-    let folder = shared.appendingPathComponent("Umobi", isDirectory: true)
+    let own = files.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    let shared = files.containerURL(forSecurityApplicationGroupIdentifier: "group.org.umobi")
+    let folder = (shared ?? own).appendingPathComponent("Umobi", isDirectory: true)
     try? files.createDirectory(at: folder, withIntermediateDirectories: true)
-    umobi_start(folder.path) { what, with, length in
+    umobi_start(folder.path, shared == nil ? "" : own.path) { what, with, length in
       let word = String(cString: what!)
       let bytes = length == 0 ? Data() : Data(bytes: with!, count: length)
       DispatchQueue.main.async { Page.now?.does(word, bytes) }

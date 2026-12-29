@@ -16,11 +16,27 @@ use std::sync::{Arc, Mutex};
 use umodo_core::os::hot::{self, Hooked};
 use umodo_core::{Core, Home, desk, services};
 use umodo_formats::doc::File;
+use umodo_formats::types::common::Head;
+use umodo_formats::types::own::{Brings, Package, PackageType};
 use umodo_formats::types::work::Work;
-use umodo_sdk::Hello;
+use umodo_sdk::{Hello, Manifest};
 use umodo_shell::Shell;
 
 type Want = Box<dyn FnOnce(&mut Shell) + Send>;
+
+/// Tells the other Umobi apps that this one is there: what it is called, what it has, and the start of its links.
+fn introduce(home: &Home, which: &Which, manifests: &[Manifest]) {
+    let own = manifests.iter().find(|m| m.name == which.name);
+    let head = Head { title: Some(which.title.into()), icon: own.map(|m| m.icon.clone()), about: own.map(|m| m.about.clone()), ..Head::new("package", 1) };
+    let areas = manifests.iter().flat_map(|m| m.areas.iter().filter(|a| !a.hidden).map(move |a| Brings { name: format!("{}/{}", m.name, a.name), title: Some(a.title.clone()), icon: Some(a.icon.clone()), ..Default::default() })).collect();
+    let runs = [("phone".to_string(), vec![format!("https://{}.umobi.org/open/", which.name)])].into();
+    let p = Package { head, package: which.name.into(), r#type: PackageType::App, version: umodo_core::home::VERSION.into(), runs, areas, ..Default::default() };
+    let to = home.root.join("apps").join(format!("{}.json", which.name));
+    let mut f = File::new(p);
+    if std::fs::read_to_string(&to).ok().as_deref() != Some(f.text().as_str()) {
+        let _ = std::fs::create_dir_all(home.root.join("apps")).map_err(|e| e.to_string()).and_then(|_| f.save(&to).map(|_| ()));
+    }
+}
 
 pub struct Phone {
     pub shell: Shell,
@@ -58,11 +74,17 @@ pub struct Phone {
 }
 
 impl Phone {
-    /// `root`: the main folder. `bell` says that a new picture is wanted, from any thread.
-    pub fn new(which: Which, root: PathBuf, device: Arc<dyn Device>, shared: Arc<Shared>, bell: Arc<dyn Fn() + Send + Sync>) -> Result<Phone, String> {
+    /// `root`: the main folder. `own`: the app's own, if other Umobi apps have the main one too. `bell` says that a new picture
+    /// is wanted, from any thread.
+    pub fn new(which: Which, root: PathBuf, own: Option<PathBuf>, device: Arc<dyn Device>, shared: Arc<Shared>, bell: Arc<dyn Fn() + Send + Sync>) -> Result<Phone, String> {
         let manifests: Vec<_> = which.apps.iter().map(|m| m().manifest()).collect();
         let body = Body { device: device.clone(), shared: shared.clone(), bell: bell.clone() };
-        let core = Core::open(Home::open(&root)?, Arc::new(body), manifests.clone()).share();
+        let home = match own {
+            Some(own) => Home::open_shared(own.join("local"), root.clone(), which.name)?,
+            None => Home::open(&root)?,
+        };
+        introduce(&home, &which, &manifests);
+        let core = Core::open(home, Arc::new(body), manifests.clone()).share();
         core.track();
         core.in_front.store(true, Ordering::Relaxed);
         core.hooked.store(true, Ordering::Relaxed);
@@ -72,7 +94,7 @@ impl Phone {
         let c = core.clone();
         std::thread::Builder::new().name("mobiboard".into()).spawn(move || hot::run(c, rx)).map_err(|e| e.to_string())?;
         let menus = Menus::new(&core, bell.clone());
-        let hello = Hello { folder: root.to_string_lossy().replace('\\', "/"), own: root.join("local/apps").to_string_lossy().replace('\\', "/"), now: core.stands_at(), look: services::look(&core), touch: true, ..Default::default() };
+        let hello = Hello { folder: root.to_string_lossy().replace('\\', "/"), own: core.home.local("apps").to_string_lossy().replace('\\', "/"), now: core.stands_at(), look: services::look(&core), touch: true, ..Default::default() };
         let ring = bell.clone();
         let mut shell = Shell::new(hello, Arc::new(move || ring()), Arc::new(desk::Of(core.clone())));
         for (m, make) in manifests.iter().zip(&which.apps) {
@@ -86,7 +108,7 @@ impl Phone {
             bell();
         });
         core.watch();
-        let session = root.join("local/settings/session.uwork");
+        let session = core.home.local("settings/session.uwork");
         Ok(Phone {
             shell,
             ctx: Context::default(),

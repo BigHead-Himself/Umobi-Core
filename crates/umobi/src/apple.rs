@@ -86,9 +86,10 @@ fn tell(t: Tell<Layer>) {
     }
 }
 
-/// `folder`: the main one.
-pub fn start(which: fn() -> Which, folder: *const c_char, wants: Want) {
-    let folder = unsafe { text(folder) };
+/// `folder`: the main one. `own`: the app's, or nothing if that is the main one.
+pub fn start(which: fn() -> Which, folder: *const c_char, own: *const c_char, wants: Want) {
+    let (folder, own) = unsafe { (text(folder), text(own)) };
+    let own = Some(std::path::PathBuf::from(own)).filter(|o| !o.as_os_str().is_empty());
     let _ = WANT.set(wants);
     let (tx, rx) = channel();
     let shared: Arc<Shared> = Default::default();
@@ -96,7 +97,7 @@ pub fn start(which: fn() -> Which, folder: *const c_char, wants: Want) {
         return;
     }
     std::panic::set_hook(Box::new(|p| log(&format!("PANIC {p}"))));
-    let run = move || run(Start { which: which(), root: folder.into(), device: Arc::new(Phone), shared, bell: Bell::new(tx), rx, now, log });
+    let run = move || run(Start { which: which(), root: folder.into(), own, device: Arc::new(Phone), shared, bell: Bell::new(tx), rx, now, log });
     // Laying out deep pages needs more than a thread usually gets.
     let _ = std::thread::Builder::new().name("umobi-page".into()).stack_size(8 << 20).spawn(run);
 }

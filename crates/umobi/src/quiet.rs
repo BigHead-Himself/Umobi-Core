@@ -22,7 +22,12 @@ pub struct Quiet {
 impl Quiet {
     /// A page of this many points, with made-up data in the folder `home` if `fill` does that.
     pub fn new(which: Which, home: &Path, size: [f32; 2], scale: f32) -> Quiet {
-        let mut phone = Phone::new(which, home.to_path_buf(), Arc::new(device::Nothing), Default::default(), Arc::new(|| ())).unwrap();
+        Quiet::beside(which, home, None, size, scale)
+    }
+
+    /// The same for an app that shares the folder with others, and has one of its own.
+    pub fn beside(which: Which, home: &Path, own: Option<&Path>, size: [f32; 2], scale: f32) -> Quiet {
+        let mut phone = Phone::new(which, home.to_path_buf(), own.map(Path::to_path_buf), Arc::new(device::Nothing), Default::default(), Arc::new(|| ())).unwrap();
         phone.shell.apps.patient = true;
         phone.shell.texts = true;
         let mut q = Quiet { phone, size, scale, now: 1.0, texts: vec![], raster: Raster::default(), image: Default::default(), next: 0.0 };

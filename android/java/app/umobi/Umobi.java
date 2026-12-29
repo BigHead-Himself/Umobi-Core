@@ -37,9 +37,10 @@ public class Umobi extends Activity implements RustView.Does {
 
   /** The folder that all Umobi apps share, once the user has allowed it; until then one of its own. */
   File folder() {
-    File f = Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager() ? new File(Environment.getExternalStorageDirectory(), "Umobi") : new File(getFilesDir(), "Umobi");
+    File f = shares() ? new File(Environment.getExternalStorageDirectory(), "Umobi") : new File(getFilesDir(), "Umobi");
     f.mkdirs(); return f;
   }
+  static boolean shares() { return Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager(); }
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b); RustView.page = this; String how = getIntent().getStringExtra("how");
@@ -51,7 +52,7 @@ public class Umobi extends Activity implements RustView.Does {
     around.setOnApplyWindowInsetsListener((v, i) -> { last = i; fit(); return i; });
     if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, () -> RustView.tell("back", ""));
     SharedPreferences p = getSharedPreferences("umobi", 0);
-    RustView.start(RustView.bytes(folder().getAbsolutePath()), RustView.bytes(how == null ? "" : how));
+    RustView.start(RustView.bytes(folder().getAbsolutePath()), RustView.bytes(shares() ? getFilesDir().getAbsolutePath() : ""), RustView.bytes(how == null ? "" : how));
     light(getResources().getConfiguration()); asked(getIntent());
     if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager() && !p.getBoolean("asked", false) && getIntent().getBooleanExtra("ask", true)) {
       p.edit().putBoolean("asked", true).apply();
@@ -106,7 +107,11 @@ public class Umobi extends Activity implements RustView.Does {
 
   void open(String s) {
     Intent i = new Intent(Intent.ACTION_VIEW);
-    if (s.matches("[a-zA-Z][a-zA-Z0-9+.-]+:.*")) i.setData(Uri.parse(s));
+    if (s.matches("[a-zA-Z][a-zA-Z0-9+.-]+:.*")) {
+      i.setData(Uri.parse(s)); String host = i.getData().getHost();
+      // A link to another Umobi app goes to that app, also while no site confirms the links.
+      if (host != null && host.endsWith(".umobi.org")) i.setPackage("app.umobi." + host.substring(0, host.indexOf('.'))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    }
     else {
       String n = s.substring(s.lastIndexOf('.') + 1).toLowerCase(), type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(n);
       i.setDataAndType(Files.uri(this, new File(s)), type == null ? "*/*" : type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
