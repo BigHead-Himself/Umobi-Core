@@ -245,7 +245,7 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 [[package]]
 name = "bindcore"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "serde_json",
  "umodo-formats",
@@ -328,7 +328,7 @@ dependencies = [
 [[package]]
 name = "boxcore"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "egui",
  "metalcore",
@@ -606,7 +606,7 @@ checksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
 [[package]]
 name = "draw-core"
 version = "0.5.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "blake3",
  "egui",
@@ -619,7 +619,7 @@ dependencies = [
 [[package]]
 name = "drawdoo-edit"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Drawdoo?rev=97302773511ba693e5643b31238261f6a43fcc35#97302773511ba693e5643b31238261f6a43fcc35"
+source = "git+https://github.com/BigHead-Himself/Umodo-Drawdoo?rev=8daa80d315a38c9687f890ed013c367a2c9e983c#8daa80d315a38c9687f890ed013c367a2c9e983c"
 dependencies = [
  "draw-core",
  "serde_json",
@@ -1490,7 +1490,7 @@ dependencies = [
 [[package]]
 name = "metalcore"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "egui",
  "egui_system_font_provider",
@@ -2292,7 +2292,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "seekore"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "libc",
  "lz4_flex",
@@ -2678,7 +2678,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 [[package]]
 name = "tmec"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "fastrand",
  "serde",
@@ -2756,7 +2756,7 @@ checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 [[package]]
 name = "trakore"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "ruzstd",
  "serde",
@@ -2887,7 +2887,7 @@ dependencies = [
 [[package]]
 name = "umodex"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "blake3",
  "dirs",
@@ -2907,7 +2907,7 @@ dependencies = [
 [[package]]
 name = "umodo-apps"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "bindcore",
  "boxcore",
@@ -2928,7 +2928,7 @@ dependencies = [
 [[package]]
 name = "umodo-calendar"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Calendar?rev=46a037a12fa4f4def8501ffa505136473606fce2#46a037a12fa4f4def8501ffa505136473606fce2"
+source = "git+https://github.com/BigHead-Himself/Umodo-Calendar?rev=dcc4e567d73db0d1f59ff79dc156aa7096cb09e5#dcc4e567d73db0d1f59ff79dc156aa7096cb09e5"
 dependencies = [
  "egui",
  "jiff",
@@ -2945,7 +2945,7 @@ dependencies = [
 [[package]]
 name = "umodo-core"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "bindcore",
  "egui",
@@ -2973,7 +2973,7 @@ dependencies = [
 [[package]]
 name = "umodo-demo"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "draw-core",
  "egui",
@@ -2988,7 +2988,7 @@ dependencies = [
 [[package]]
 name = "umodo-drawdoo"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Drawdoo?rev=97302773511ba693e5643b31238261f6a43fcc35#97302773511ba693e5643b31238261f6a43fcc35"
+source = "git+https://github.com/BigHead-Himself/Umodo-Drawdoo?rev=8daa80d315a38c9687f890ed013c367a2c9e983c#8daa80d315a38c9687f890ed013c367a2c9e983c"
 dependencies = [
  "draw-core",
  "drawdoo-edit",
@@ -3005,7 +3005,7 @@ dependencies = [
 [[package]]
 name = "umodo-explore"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "draw-core",
  "egui",
@@ -3020,7 +3020,7 @@ dependencies = [
 [[package]]
 name = "umodo-formats"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "jiff",
  "memchr",
@@ -3034,7 +3034,7 @@ dependencies = [
 [[package]]
 name = "umodo-keys"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "evdev",
  "libc",
@@ -3045,7 +3045,7 @@ dependencies = [
 [[package]]
 name = "umodo-kit"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "egui",
  "jiff",
@@ -3061,7 +3061,7 @@ dependencies = [
 [[package]]
 name = "umodo-mindoo"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Mindoo?rev=7f56a926baeac53fc5aa6de929ca73bd05d56bc3#7f56a926baeac53fc5aa6de929ca73bd05d56bc3"
+source = "git+https://github.com/BigHead-Himself/Umodo-Mindoo?rev=0a6debd5ff8ebb23cbbe9e35728f6ba9a3777a39#0a6debd5ff8ebb23cbbe9e35728f6ba9a3777a39"
 dependencies = [
  "egui",
  "metalcore",
@@ -3076,7 +3076,7 @@ dependencies = [
 [[package]]
 name = "umodo-mofoods"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Mofoods?rev=4769993a58cef21b8356b207144c3685bc2fb20c#4769993a58cef21b8356b207144c3685bc2fb20c"
+source = "git+https://github.com/BigHead-Himself/Umodo-Mofoods?rev=b85fda4e50a408d0c9a7e36521df609e958d6730#b85fda4e50a408d0c9a7e36521df609e958d6730"
 dependencies = [
  "egui",
  "jiff",
@@ -3093,7 +3093,7 @@ dependencies = [
 [[package]]
 name = "umodo-sdk"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "bytemuck",
  "egui",
@@ -3108,7 +3108,7 @@ dependencies = [
 [[package]]
 name = "umodo-shell"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=0fc08b93d865bab70e549d7dfc41e0fd98957d9b#0fc08b93d865bab70e549d7dfc41e0fd98957d9b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Core?rev=a1828c422a7c99bcbeb325554f5e756f3f9e8ab1#a1828c422a7c99bcbeb325554f5e756f3f9e8ab1"
 dependencies = [
  "egui",
  "epaint",
@@ -3123,7 +3123,7 @@ dependencies = [
 [[package]]
 name = "umodo-tracker"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Tracker?rev=0073ffc7215a69d4b1c7abd09bbccdcbf33f8c8b#0073ffc7215a69d4b1c7abd09bbccdcbf33f8c8b"
+source = "git+https://github.com/BigHead-Himself/Umodo-Tracker?rev=369f1145e9502a06624d5cd40068fba1cbfabcc4#369f1145e9502a06624d5cd40068fba1cbfabcc4"
 dependencies = [
  "egui",
  "jiff",
@@ -3140,7 +3140,7 @@ dependencies = [
 [[package]]
 name = "umodo-training"
 version = "0.1.0"
-source = "git+https://github.com/BigHead-Himself/Umodo-Training?rev=4debed498860afa80dd808e97e8478401970b7d8#4debed498860afa80dd808e97e8478401970b7d8"
+source = "git+https://github.com/BigHead-Himself/Umodo-Training?rev=b6e57bc27a3f8ae782d03174398b312fcec64678#b6e57bc27a3f8ae782d03174398b312fcec64678"
 dependencies = [
  "egui",
  "jiff",
