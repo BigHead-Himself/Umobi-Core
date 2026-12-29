@@ -38,6 +38,11 @@ fn main() {
                     q.hold_at(p);
                 }
                 "scroll" => { q.drag(pos2(180.0, 420.0), pos2(180.0, 420.0 + v.parse::<f32>().unwrap())); q.wait(1.0); }
+                "drag" => {
+                    let l: Vec<f32> = v.split(',').map(|x| x.parse().unwrap()).collect();
+                    q.drag(pos2(l[0], l[1]), pos2(l[2], l[3]));
+                    q.wait(0.3);
+                }
                 "cap" => {
                     let c = match v { "Esc" => Cap::Esc, "Top" => Cap::Top, "Alt" => Cap::Alt, "Shift" => Cap::Shift, "Ctrl" => Cap::Ctrl, "Rm" => Cap::Rm, "Sc" => Cap::Sc, "More" => Cap::More, _ => panic!("{v}") };
                     let p = q.cap(c);

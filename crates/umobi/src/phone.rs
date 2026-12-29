@@ -40,8 +40,8 @@ pub struct Phone {
     after: Vec<Event>,
     /// Fingers that have moved from a button onto the page.
     slid: Vec<i32>,
-    /// Since when the page has had to find out what is under a finger that came down.
-    came: Option<f64>,
+    /// Since when the page has had to find out what is under a finger that came down, and for how many pictures.
+    came: Option<(f64, u8)>,
     /// In pixels, and how many of them are a point.
     size: Vec2,
     scale: f32,
@@ -268,7 +268,7 @@ impl Phone {
         if t.phase == Phase::Down {
             self.umokey.using();
             self.away = false;
-            self.came = Some(t.time);
+            self.came = Some((t.time, 0));
         }
         let mut held = self.umokey.held();
         // While tiling, Shift is what has turned it on.
@@ -294,8 +294,10 @@ impl Phone {
 
     fn fingers(&mut self, now: f64) {
         // What is under a finger is only known after a picture with it.
-        if let Some(at) = self.came {
-            if self.shell.busy() && now - at < 0.06 {
+        if let Some((at, pictures)) = &mut self.came {
+            // The app draws one with the finger over it, and then the shell knows.
+            *pictures += 1;
+            if *pictures < 2 || self.shell.busy() && now - *at < 0.06 {
                 return;
             }
             self.came = None;

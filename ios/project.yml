@@ -1,0 +1,23 @@
+# XcodeGen (https://github.com/yonaskolb/XcodeGen) makes the Xcode project from this: tools/ios.sh does all of it.
+name: Umobi
+options: { bundleIdPrefix: app.umobi, deploymentTarget: { iOS: "16.0" } }
+targets:
+  Umobi:
+    type: application
+    platform: iOS
+    sources: [Umobi.swift]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: app.umobi.${UMOBI_APP}
+      PRODUCT_NAME: ${UMOBI_TITLE}
+      SWIFT_VERSION: "5.9"
+      SWIFT_OBJC_BRIDGING_HEADER: umobi.h
+      LIBRARY_SEARCH_PATHS: [${UMOBI_LIB}]
+      OTHER_LDFLAGS: ["-lumobi_${UMOBI_APP}", "-lc++"]
+    dependencies: [{ sdk: Metal.framework }, { sdk: QuartzCore.framework }, { sdk: UIKit.framework }]
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true

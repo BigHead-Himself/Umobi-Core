@@ -185,11 +185,7 @@ unsafe extern "system" fn told(env: *mut JNIEnv, _: jclass, what: jbyteArray, wi
         }
         "clip" => {
             if let Some(p) = PAGE.get() {
-                let mut c = p.1.clip.lock().unwrap();
-                if c.as_deref() != Some(&with) {
-                    *c = Some(with);
-                    p.1.copied.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                }
+                p.1.has_copied(with);
             }
         }
         "key" => {

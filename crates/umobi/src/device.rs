@@ -43,6 +43,17 @@ pub struct Shared {
     pub light: Mutex<Option<bool>>,
 }
 
+impl Shared {
+    /// Something was copied, here or in another app.
+    pub fn has_copied(&self, text: String) {
+        let mut c = self.clip.lock().unwrap();
+        if c.as_deref() != Some(&text) {
+            *c = Some(text);
+            self.copied.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+}
+
 pub struct Body {
     pub device: Arc<dyn Device>,
     pub shared: Arc<Shared>,

@@ -77,8 +77,8 @@ macro_rules! app {
         }
         #[cfg(target_os = "ios")]
         #[unsafe(no_mangle)]
-        pub extern "C" fn umobi_start(layer: *mut std::ffi::c_void, folder: *const std::ffi::c_char, width: u32, height: u32, scale: f32) {
-            $crate::apple::start(|| $which, layer, folder, width, height, scale)
+        pub extern "C" fn umobi_start(folder: *const std::ffi::c_char, wants: $crate::apple::Want) {
+            $crate::apple::start(|| $which, folder, wants)
         }
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         pub fn which() -> $crate::Which {
