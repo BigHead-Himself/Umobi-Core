@@ -1,6 +1,6 @@
 #!/bin/bash
 # tools/umobi.sh <app: core, dev, calendar…> <abi: armeabi-v7a, arm64-v8a, x86_64>… -> target/umobi-<app>.apk
-# DEMO=1: it can fill its folder with made-up data (am start … --es how demo). CARGO_ARGS: more words for cargo.
+# DEMO=1: it fills an empty folder with made-up data, whose clock stands still. CARGO_ARGS: more words for cargo.
 set -e
 cd "$(dirname "$0")/.."; top=$(pwd -W 2>/dev/null || pwd); app=$1; shift
 title=$(sed -n 's/^title = "\(.*\)"$/\1/p' "apps/$app/Cargo.toml")

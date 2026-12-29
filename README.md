@@ -44,7 +44,7 @@ If the app may use all files, the main folder is `Umobi` in the phone's shared s
 
 ### State
 
-- **Android**: 32-bit (Android 11) and 64-bit (Android 17) tried by hand, from Android 8 on by its manifest.
+- **Android**: 32-bit (Android 12) and 64-bit (Android 17) tried by hand, from Android 8 on by its manifest.
 - **iOS**: the Rust part compiles, the Swift page has never been built or run.
 - Links between the apps (`https://<app>.umobi.org/open/…`) go straight to the app, because the site that would confirm them isn't there yet. Synchronization isn't there either.
 - Umokey only types into Umobi's own apps. As a keyboard for other apps it is still a test (`lab/keyboard`).
