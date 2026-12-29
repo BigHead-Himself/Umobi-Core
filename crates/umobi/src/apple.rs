@@ -27,6 +27,8 @@ impl Ground for Layer {
 pub type Want = extern "C" fn(what: *const c_char, with: *const u8, length: usize);
 
 static WANT: OnceLock<Want> = OnceLock::new();
+/// Where the text of the clipboard comes, once Swift has read it.
+static READ: Mutex<Option<Sender<String>>> = Mutex::new(None);
 static PAGE: OnceLock<(Mutex<Sender<Tell<Layer>>>, Arc<Shared>)> = OnceLock::new();
 
 /// Seconds since the phone started without those that it slept: the clock of its touches.
@@ -57,6 +59,16 @@ impl Device for Phone {
     }
     fn copy(&self, text: &str) {
         want("copy", text.as_bytes());
+    }
+    fn clip(&self) -> Option<String> {
+        let (tx, rx) = channel();
+        *READ.lock().unwrap() = Some(tx);
+        want("clip", b"");
+        // The system may ask the user whether the app is allowed to read it.
+        rx.recv_timeout(Duration::from_secs(20)).ok().filter(|t| !t.is_empty())
+    }
+    fn fails(&self, why: &str) {
+        want("fails", why.as_bytes());
     }
     fn notify(&self, title: &str, text: &str) -> bool {
         want("notify", format!("{title}\n{text}").as_bytes());
@@ -123,7 +135,7 @@ pub extern "C" fn umobi_touch(phase: i32, finger: i32, x: f32, y: f32, at: f64) 
     tell(Tell::Touch(Touch { finger, phase, at: pos2(x, y), time: at }));
 }
 
-/// "text", "backspace", "enter", "pause", "light", "open", "clip", and what goes with it.
+/// "text", "backspace", "enter", "pause", "light", "open", "copied", "clip", and what goes with it.
 #[unsafe(no_mangle)]
 pub extern "C" fn umobi_told(what: *const c_char, with: *const c_char) {
     let (what, with) = unsafe { (text(what), text(with)) };
@@ -141,9 +153,14 @@ pub extern "C" fn umobi_told(what: *const c_char, with: *const c_char) {
             let (app, kind) = with.split_once('/').unwrap_or((&with, ""));
             tell(Tell::Open(app.into(), kind.into()));
         }
-        "clip" => {
+        "copied" => {
             if let Some(p) = PAGE.get() {
-                p.1.has_copied(with);
+                p.1.others_copied();
+            }
+        }
+        "clip" => {
+            if let Some(tx) = READ.lock().unwrap().take() {
+                let _ = tx.send(with);
             }
         }
         _ => {}

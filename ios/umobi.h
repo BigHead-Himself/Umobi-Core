@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/// Does what a word asks for ("open", "copy", "notify", "sound", "buzz", "keyboard", "around", "log"). Called from any thread.
+/// Does what a word asks for ("open", "copy", "clip", "notify", "sound", "buzz", "keyboard", "around", "fails", "log"). Called from any thread.
 typedef void (*umobi_want)(const char *what, const uint8_t *with, size_t length);
 
 /// Starts the page's own thread. `folder`: the main folder. `own`: the app's, or "" if that is the main one.

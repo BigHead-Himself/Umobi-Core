@@ -14,6 +14,10 @@ pub trait Device: Send + Sync {
         Err("There is nothing here that opens it".into())
     }
     fn copy(&self, _text: &str) {}
+    /// The text that another app has copied. Only asked for when it is needed: the system tells its user who reads it.
+    fn clip(&self) -> Option<String> {
+        None
+    }
     fn notify(&self, _title: &str, _text: &str) -> bool {
         false
     }
@@ -25,6 +29,8 @@ pub trait Device: Send + Sync {
     fn around(&self, _color: [u8; 3], _light: bool) {}
     /// The page has nothing that Back could close.
     fn leave(&self) {}
+    /// There will be no page, and why.
+    fn fails(&self, _why: &str) {}
 }
 
 /// Where nothing is there: for tests.
@@ -36,6 +42,7 @@ impl Device for Nothing {}
 pub struct Shared {
     /// Typed or pressed by hotkeys and doos.
     pub events: Mutex<Vec<Event>>,
+    /// What was copied last, if that is known here.
     pub clip: Mutex<Option<String>>,
     pub copied: AtomicU64,
     /// In pixels: the size of the page, and where it was touched last.
@@ -44,13 +51,10 @@ pub struct Shared {
 }
 
 impl Shared {
-    /// Something was copied, here or in another app.
-    pub fn has_copied(&self, text: String) {
-        let mut c = self.clip.lock().unwrap();
-        if c.as_deref() != Some(&text) {
-            *c = Some(text);
-            self.copied.fetch_add(1, Ordering::Relaxed);
-        }
+    /// Another app has copied something.
+    pub fn others_copied(&self) {
+        *self.clip.lock().unwrap() = None;
+        self.copied.fetch_add(1, Ordering::Relaxed);
     }
 }
 
@@ -101,7 +105,12 @@ impl Sys for Body {
         (self.bell)();
     }
     fn clip(&self) -> Option<Clip> {
-        self.shared.clip.lock().unwrap().clone().map(Clip::text)
+        let known = self.shared.clip.lock().unwrap().clone();
+        known.or_else(|| {
+            let t = self.device.clip()?;
+            *self.shared.clip.lock().unwrap() = Some(t.clone());
+            Some(t)
+        }).map(Clip::text)
     }
     fn copy(&self, c: &Clip) -> Result<(), String> {
         let Some(t) = &c.text else { return Err("Only text can be copied on a phone yet".into()) };

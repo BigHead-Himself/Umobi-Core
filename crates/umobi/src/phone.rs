@@ -194,6 +194,22 @@ impl Phone {
         self.strike(Cap::Esc, Modifiers::default());
     }
 
+    /// Ctrl+C, X and V as what they stand for: fields and pages know copying, cutting and pasting, not these keys.
+    fn edits(&mut self) {
+        for e in &mut self.events {
+            let Event::Key { key, pressed: true, modifiers: m, .. } = e else { continue };
+            *e = match key {
+                Key::C if m.command_only() => Event::Copy,
+                Key::X if m.command_only() => Event::Cut,
+                Key::V if m.command_only() => match self.core.sys.clip().and_then(|c| c.text) {
+                    Some(t) => Event::Paste(t.replace("\r\n", "\n")),
+                    None => continue,
+                },
+                _ => continue,
+            };
+        }
+    }
+
     fn feed(&mut self, c: Cap, down: bool, types: Option<char>) -> bool {
         let Some((code, place)) = c.code() else { return true };
         let at = self.fingers.at * self.scale;
@@ -406,6 +422,7 @@ impl Phone {
         self.does(did, false);
         next = again.map_or(next, |a| next.min(a));
         self.events.append(&mut self.shared.events.lock().unwrap());
+        self.edits();
         if let Some(d) = self.menus.tick() {
             next = next.min(d.as_secs_f64());
         }

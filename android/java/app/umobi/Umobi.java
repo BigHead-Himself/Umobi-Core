@@ -7,6 +7,7 @@ import android.app.NotificationManager;
 import android.app.Notification;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -37,8 +38,9 @@ import java.nio.charset.StandardCharsets;
 /** The one page of an Umobi app.
  *  For tests: am start -n <package>/app.umobi.Umobi [--es how empty] [--ez ask false] [--es open calendar/explore] */
 public class Umobi extends Activity implements RustView.Does {
-  RustView view; FrameLayout around; View waits; MediaPlayer player; int notes; WindowInsets last;
+  RustView view; FrameLayout around; View waits; TextView says; MediaPlayer player; int notes; WindowInsets last;
   static boolean drawn;   // the page of this process has been seen
+  static long copied;     // when the clipboard got what Rust knows of
 
   /** The folder that all Umobi apps share, once the user has allowed it; until then one of its own. */
   File folder() {
@@ -73,7 +75,7 @@ public class Umobi extends Activity implements RustView.Does {
     LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER); l.setBackgroundColor(Color.rgb(20, 23, 31));
     int n = Math.round(88 * getResources().getDisplayMetrics().density), w = LinearLayout.LayoutParams.WRAP_CONTENT;
     ImageView i = new ImageView(this); i.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager())); l.addView(i, new LinearLayout.LayoutParams(n, n));
-    TextView t = new TextView(this); t.setText("The first start takes a moment"); t.setTextColor(Color.rgb(150, 156, 170)); t.setPadding(0, n / 4, 0, 0); t.setVisibility(View.INVISIBLE); l.addView(t, new LinearLayout.LayoutParams(w, w));
+    TextView t = says = new TextView(this); t.setGravity(Gravity.CENTER); t.setText("The first start takes a moment"); t.setTextColor(Color.rgb(150, 156, 170)); t.setPadding(0, n / 4, 0, 0); t.setVisibility(View.INVISIBLE); l.addView(t, new LinearLayout.LayoutParams(w, w));
     t.postDelayed(() -> t.setVisibility(View.VISIBLE), 4000);
     return l;
   }
@@ -103,21 +105,27 @@ public class Umobi extends Activity implements RustView.Does {
   @Override public void onBackPressed() { RustView.tell("back", ""); }
   @Override public void onWindowFocusChanged(boolean on) {
     super.onWindowFocusChanged(on); if (!on) return;
-    ClipData c = getSystemService(ClipboardManager.class).getPrimaryClip();   // Android only shows it to whoever is in front
-    if (c != null && c.getItemCount() > 0) { CharSequence s = c.getItemAt(0).coerceToText(this); if (s != null && s.length() > 0) RustView.tell("clip", s.toString()); }
+    // Android only shows the clipboard to whoever is in front, and tells its user who reads it: so only that there is something new.
+    long t = when(); if (t != copied) { copied = t; RustView.tell("copied", ""); }
+  }
+  long when() { ClipDescription d = getSystemService(ClipboardManager.class).getPrimaryClipDescription(); return d == null ? 0 : d.getTimestamp(); }
+  @Override public byte[] clip() {
+    ClipData c = getSystemService(ClipboardManager.class).getPrimaryClip(); CharSequence s = c == null || c.getItemCount() == 0 ? null : c.getItemAt(0).coerceToText(this);
+    return s == null || s.length() == 0 ? null : RustView.bytes(s.toString());
   }
 
   @Override public void does(String what, byte[] with) {
     String s = what.equals("sound") ? "" : new String(with, StandardCharsets.UTF_8);
     switch (what) {
       case "open": open(s); break;
-      case "copy": getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Umobi", s)); break;
+      case "copy": getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Umobi", s)); copied = when(); break;
       case "notify": say(s.split("\n", 2)); break;
       case "sound": sound(with); break;
       case "buzz": view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); break;
       case "keyboard": keyboard(s.equals("on")); break;
       case "around": around(s.split("\n")); break;
       case "leave": moveTaskToBack(true); break;
+      case "fails": if (waits == null) around.addView(waits = icon()); says.setText(s); says.setVisibility(View.VISIBLE); break;
     }
   }
 

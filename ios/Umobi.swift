@@ -45,6 +45,7 @@ final class Page: UIViewController {
   let canvas = Canvas()
   var player: AVAudioPlayer?
   var light = false
+  var copied = -1  // the clipboard's count, as far as Rust knows
   override var preferredStatusBarStyle: UIStatusBarStyle { light ? .darkContent : .lightContent }
 
   override func viewDidLoad() {
@@ -65,7 +66,9 @@ final class Page: UIViewController {
     c.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
       self?.canvas.surface()
       umobi_told("pause", "off")
-      if UIPasteboard.general.hasStrings, let s = UIPasteboard.general.string { umobi_told("clip", s) }
+      // Only that there is something new: the system asks its user before an app may read it.
+      let n = UIPasteboard.general.changeCount
+      if let self, n != self.copied { self.copied = n; umobi_told("copied", "") }
     }
   }
 
@@ -80,7 +83,14 @@ final class Page: UIViewController {
     case "open":
       let url = s.range(of: "^[a-zA-Z][a-zA-Z0-9+.-]+:", options: .regularExpression) != nil ? URL(string: s) : nil
       if let url { UIApplication.shared.open(url) } else { show(URL(fileURLWithPath: s)) }
-    case "copy": UIPasteboard.general.string = s
+    case "copy":
+      UIPasteboard.general.string = s
+      copied = UIPasteboard.general.changeCount
+    case "clip": umobi_told("clip", UIPasteboard.general.hasStrings ? UIPasteboard.general.string ?? "" : "")
+    case "fails":
+      let a = UIAlertController(title: nil, message: s, preferredStyle: .alert)
+      a.addAction(UIAlertAction(title: "OK", style: .default))
+      present(a, animated: true)
     case "notify": say(s)
     case "sound":
       player = try? AVAudioPlayer(data: bytes)

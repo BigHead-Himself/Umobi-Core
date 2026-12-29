@@ -25,11 +25,12 @@ impl Ground for Window {
     }
 }
 
-/// Java's side: the machine it runs in, and its method `want(byte[])`.
+/// Java's side: the machine it runs in, and its methods `want(byte[])` and `byte[] clip()`.
 struct Java {
     vm: *mut JavaVM,
     class: jclass,
     want: jmethodID,
+    clip: jmethodID,
 }
 unsafe impl Send for Java {}
 unsafe impl Sync for Java {}
@@ -54,25 +55,56 @@ pub fn log(text: &str) {
     unsafe { __android_log_write(4, c"UMOBI".as_ptr(), text.as_ptr()) };
 }
 
+impl Java {
+    /// What calls Java from this thread.
+    unsafe fn env(&self) -> Option<*mut JNIEnv> {
+        let mut env: *mut JNIEnv = std::ptr::null_mut();
+        let r = unsafe { ((**self.vm).AttachCurrentThreadAsDaemon.unwrap())(self.vm, &mut env as *mut _ as *mut *mut c_void, std::ptr::null_mut()) };
+        (r == 0).then_some(env)
+    }
+}
+
+/// Java has thrown something: it is written down and forgotten.
+unsafe fn threw(env: *mut JNIEnv) -> bool {
+    unsafe {
+        let e = &**env;
+        let yes = (e.ExceptionCheck.unwrap())(env) != 0;
+        if yes {
+            (e.ExceptionDescribe.unwrap())(env);
+            (e.ExceptionClear.unwrap())(env);
+        }
+        yes
+    }
+}
+
+/// The text in the clipboard.
+fn clip() -> Option<String> {
+    let j = JAVA.get()?;
+    unsafe {
+        let env = j.env()?;
+        let e = &**env;
+        let a = (e.CallStaticObjectMethodA.unwrap())(env, j.class, j.clip, std::ptr::null());
+        if threw(env) || a.is_null() {
+            return None;
+        }
+        let t = text(env, a);
+        (e.DeleteLocalRef.unwrap())(env, a);
+        Some(t)
+    }
+}
+
 /// Asks Java for something: a word and what goes with it, with a line feed between them.
 fn want(what: &str, with: &[u8]) {
     let Some(j) = JAVA.get() else { return };
     unsafe {
-        let mut env: *mut JNIEnv = std::ptr::null_mut();
-        let f = &**j.vm;
-        if (f.AttachCurrentThreadAsDaemon.unwrap())(j.vm, &mut env as *mut _ as *mut *mut c_void, std::ptr::null_mut()) != 0 {
-            return;
-        }
+        let Some(env) = j.env() else { return };
         let e = &**env;
         let all: Vec<u8> = [what.as_bytes(), b"\n", with].concat();
         let a = (e.NewByteArray.unwrap())(env, all.len() as i32);
         (e.SetByteArrayRegion.unwrap())(env, a, 0, all.len() as i32, all.as_ptr() as *const i8);
         let args = [jni_sys::jvalue { l: a }];
         (e.CallStaticVoidMethodA.unwrap())(env, j.class, j.want, args.as_ptr());
-        if (e.ExceptionCheck.unwrap())(env) != 0 {
-            (e.ExceptionDescribe.unwrap())(env);
-            (e.ExceptionClear.unwrap())(env);
-        }
+        threw(env);
         (e.DeleteLocalRef.unwrap())(env, a);
     }
 }
@@ -86,6 +118,9 @@ impl Device for Droid {
     }
     fn copy(&self, text: &str) {
         want("copy", text.as_bytes());
+    }
+    fn clip(&self) -> Option<String> {
+        clip()
     }
     fn notify(&self, title: &str, text: &str) -> bool {
         want("notify", format!("{title}\n{text}").as_bytes());
@@ -105,6 +140,9 @@ impl Device for Droid {
     }
     fn leave(&self) {
         want("leave", b"");
+    }
+    fn fails(&self, why: &str) {
+        want("fails", why.as_bytes());
     }
 }
 
@@ -153,6 +191,12 @@ unsafe extern "system" fn start(env: *mut JNIEnv, _: jclass, folder: jbyteArray,
         let own = Some(std::path::PathBuf::from(own)).filter(|o| !o.as_os_str().is_empty());
         run(Start { which, root, own, device: Arc::new(Droid), shared, bell: Bell::new(tx), rx, now, log });
     };
+    // A page whose thread is gone would look as if it only didn't answer: the app ends, and Android says so.
+    let run = move || {
+        if std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)).is_err() {
+            std::process::abort();
+        }
+    };
     // Laying out deep pages needs more than a thread usually gets.
     let _ = std::thread::Builder::new().name("umobi-page".into()).stack_size(8 << 20).spawn(run);
 }
@@ -174,7 +218,7 @@ unsafe extern "system" fn touch(_: *mut JNIEnv, _: jclass, action: jint, finger:
     tell(Tell::Touch(Touch { finger, phase, at: pos2(x, y), time: at as f64 / 1e9 }));
 }
 
-/// "text", "back", "pause", "light", "open", "clip", "key", and what goes with it.
+/// "text", "back", "pause", "light", "open", "copied", "key", and what goes with it.
 unsafe extern "system" fn told(env: *mut JNIEnv, _: jclass, what: jbyteArray, with: jbyteArray) {
     let (what, with) = unsafe { (text(env, what), text(env, with)) };
     match what.as_str() {
@@ -186,9 +230,9 @@ unsafe extern "system" fn told(env: *mut JNIEnv, _: jclass, what: jbyteArray, wi
             let (app, kind) = with.split_once('/').unwrap_or((&with, ""));
             tell(Tell::Open(app.into(), kind.into()));
         }
-        "clip" => {
+        "copied" => {
             if let Some(p) = PAGE.get() {
-                p.1.has_copied(with);
+                p.1.others_copied();
             }
         }
         "key" => {
@@ -237,11 +281,12 @@ pub fn load(vm: *mut JavaVM, which: fn() -> Which) -> jint {
             return -1;
         }
         let want = (e.GetStaticMethodID.unwrap())(env, class, c"want".as_ptr(), c"([B)V".as_ptr());
-        if want.is_null() {
+        let clip = (e.GetStaticMethodID.unwrap())(env, class, c"clip".as_ptr(), c"()[B".as_ptr());
+        if want.is_null() || clip.is_null() {
             return -1;
         }
         let class = (e.NewGlobalRef.unwrap())(env, class);
-        let _ = JAVA.set(Java { vm, class, want });
+        let _ = JAVA.set(Java { vm, class, want, clip });
     }
     JNI_VERSION_1_6
 }

@@ -27,7 +27,12 @@ impl Quiet {
 
     /// The same for an app that shares the folder with others, and has one of its own.
     pub fn beside(which: Which, home: &Path, own: Option<&Path>, size: [f32; 2], scale: f32) -> Quiet {
-        let mut phone = Phone::new(which, home.to_path_buf(), own.map(Path::to_path_buf), Arc::new(device::Nothing), Default::default(), Arc::new(|| ())).unwrap();
+        Quiet::on(Arc::new(device::Nothing), which, home, own, size, scale)
+    }
+
+    /// The same on a phone that does something. A process has only one core, so only one of these.
+    pub fn on(device: Arc<dyn device::Device>, which: Which, home: &Path, own: Option<&Path>, size: [f32; 2], scale: f32) -> Quiet {
+        let mut phone = Phone::new(which, home.to_path_buf(), own.map(Path::to_path_buf), device, Default::default(), Arc::new(|| ())).unwrap();
         phone.shell.apps.patient = true;
         phone.shell.texts = true;
         let mut q = Quiet { phone, size, scale, now: 1.0, texts: vec![], raster: Raster::default(), image: Default::default(), next: 0.0 };

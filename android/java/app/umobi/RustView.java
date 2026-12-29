@@ -25,7 +25,7 @@ public class RustView extends SurfaceView implements SurfaceHolder.Callback {
   static native void told(byte[] what, byte[] with);
 
   /** Whoever does what Rust asks for: the page that is open. */
-  interface Does { void does(String what, byte[] with); }
+  interface Does { void does(String what, byte[] with); byte[] clip(); }
   static Does page;
   static final Handler main = new Handler(Looper.getMainLooper());
 
@@ -38,6 +38,8 @@ public class RustView extends SurfaceView implements SurfaceHolder.Callback {
     String what = new String(all, 0, n, StandardCharsets.UTF_8); byte[] with = java.util.Arrays.copyOfRange(all, Math.min(n + 1, all.length), all.length);
     main.post(() -> { if (page != null) page.does(what, with); });
   }
+  /** Called from Rust's threads: the text in the clipboard, or null. */
+  static byte[] clip() { Does p = page; return p == null ? null : p.clip(); }
 
   int composing;                                      // how many letters of the word that the keyboard is still at
   final StringBuilder before = new StringBuilder();   // what it has written so far, for keyboards that ask
