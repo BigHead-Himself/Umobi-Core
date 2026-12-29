@@ -1,0 +1,31 @@
+[package]
+name = "umobi-core"
+description = "Umobi Core: all core and main apps of Umodo in one process"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "umobi_core"
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[features]
+demo = ["umobi/demo"]
+
+[dependencies]
+umobi.workspace = true
+umodo-mindoo.workspace = true
+umodo-drawdoo.workspace = true
+umodo-tracker.workspace = true
+umodo-mofoods.workspace = true
+umodo-calendar.workspace = true
+umodo-training.workspace = true
+
+[dev-dependencies]
+umodo-demo.workspace = true
+metalcore.workspace = true
+egui = "0.37"
+
+[package.metadata.umobi]
+title = "Umobi Core"

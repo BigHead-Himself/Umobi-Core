@@ -1,0 +1,39 @@
+[package]
+name = "umobi"
+description = "Mobicore: Umodo's core and shell on the page of a phone, with fingers and Umokey"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[features]
+# Can fill the main folder with made-up data, for tests.
+demo = ["dep:umodo-demo"]
+
+[dependencies]
+bindcore.workspace = true
+metalcore.workspace = true
+umodo-apps.workspace = true
+umodo-core.workspace = true
+umodo-demo = { workspace = true, optional = true }
+umodo-formats.workspace = true
+umodo-sdk.workspace = true
+umodo-shell.workspace = true
+egui = "0.37"
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+egui-wgpu = "0.37"
+wgpu = { version = "30", default-features = false, features = ["std", "vulkan", "gles", "metal", "wgsl"] }
+pollster = "1"
+raw-window-handle = "0.6"
+libc = "0.2"
+
+[target.'cfg(target_os = "android")'.dependencies]
+ndk = { version = "0.9", features = ["rwh_06"] }
+jni-sys = "0.3"
+
+[dev-dependencies]
+umodo-demo.workspace = true

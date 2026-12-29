@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/umobi", "apps/*"]
+exclude = ["lab"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+umobi = { path = "crates/umobi" }
+bindcore = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
+metalcore = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
+umodo-apps = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
+umodo-core = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
+umodo-demo = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
+umodo-formats = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
+umodo-sdk = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
+umodo-shell = { git = "https://github.com/BigHead-Himself/Umodo-Core", rev = "436e6de65c2498d5f5d3945860b6a2d82cfa1151" }
+umodo-tracker = { git = "https://github.com/BigHead-Himself/Umodo-Tracker", rev = "f8ffcf1b81ad36359452f614916708cb8363cbe4" }
+umodo-calendar = { git = "https://github.com/BigHead-Himself/Umodo-Calendar", rev = "a27818555d2377e7ef4ce541f0bbf29fb2bf2ff4" }
+umodo-training = { git = "https://github.com/BigHead-Himself/Umodo-Training", rev = "04f1505a8283ae837d3167c6ef52af788e08a969" }
+umodo-mofoods = { git = "https://github.com/BigHead-Himself/Umodo-Mofoods", rev = "da9563745e3f99b32ee874b71f265f708ecda1cb" }
+umodo-drawdoo = { git = "https://github.com/BigHead-Himself/Umodo-Drawdoo", rev = "ba35b7bf27dd44d42f711d6008fcb62704b17bce" }
+umodo-mindoo = { git = "https://github.com/BigHead-Himself/Umodo-Mindoo", rev = "27231da2971d64bb7f3ba542f99c02e6f43c2079" }
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+# Small and quick to start.
+[profile.release]
+debug = false
+strip = true
+lto = "thin"
+panic = "unwind"

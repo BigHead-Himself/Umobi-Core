@@ -1,0 +1,21 @@
+[package]
+name = "umobi-tracker"
+description = "Umobi Tracker: Tracker by itself"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "umobi_tracker"
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[features]
+demo = ["umobi/demo"]
+
+[dependencies]
+umobi.workspace = true
+umodo-tracker.workspace = true
+
+[package.metadata.umobi]
+title = "Umobi Tracker"
