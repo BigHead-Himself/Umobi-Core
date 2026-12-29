@@ -18,12 +18,16 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.MimeTypeMap;
+import android.widget.TextView;
+import android.widget.LinearLayout;
+import android.widget.ImageView;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 import java.io.File;
@@ -33,7 +37,8 @@ import java.nio.charset.StandardCharsets;
 /** The one page of an Umobi app.
  *  For tests: am start -n <package>/app.umobi.Umobi [--es how empty] [--ez ask false] [--es open calendar/explore] */
 public class Umobi extends Activity implements RustView.Does {
-  RustView view; FrameLayout around; MediaPlayer player; int notes; WindowInsets last;
+  RustView view; FrameLayout around; View waits; MediaPlayer player; int notes; WindowInsets last;
+  static boolean drawn;   // the page of this process has been seen
 
   /** The folder that all Umobi apps share, once the user has allowed it; until then one of its own. */
   File folder() {
@@ -45,6 +50,7 @@ public class Umobi extends Activity implements RustView.Does {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b); RustView.page = this; String how = getIntent().getStringExtra("how");
     around = new FrameLayout(this); around.setBackgroundColor(Color.rgb(20, 23, 31)); view = new RustView(this); around.addView(view); setContentView(around); view.requestFocus();
+    if (!drawn) around.addView(waits = icon());
     if (Build.VERSION.SDK_INT >= 30) {
       getWindow().getAttributes().layoutInDisplayCutoutMode = 3; getWindow().setDecorFitsSystemWindows(false);
       getWindow().setStatusBarColor(0); getWindow().setNavigationBarColor(0);
@@ -60,6 +66,16 @@ public class Umobi extends Activity implements RustView.Does {
         .setPositiveButton("Allow", (d, w) -> startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName()))))
         .setNegativeButton("Keep to its own", null).show();
     }
+  }
+
+  /** What is there until the page has drawn itself for the first time. Without it, the page would be black meanwhile. */
+  View icon() {
+    LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER); l.setBackgroundColor(Color.rgb(20, 23, 31));
+    int n = Math.round(88 * getResources().getDisplayMetrics().density), w = LinearLayout.LayoutParams.WRAP_CONTENT;
+    ImageView i = new ImageView(this); i.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager())); l.addView(i, new LinearLayout.LayoutParams(n, n));
+    TextView t = new TextView(this); t.setText("The first start takes a moment"); t.setTextColor(Color.rgb(150, 156, 170)); t.setPadding(0, n / 4, 0, 0); t.setVisibility(View.INVISIBLE); l.addView(t, new LinearLayout.LayoutParams(w, w));
+    t.postDelayed(() -> t.setVisibility(View.VISIBLE), 4000);
+    return l;
   }
 
   /** The page goes as far as the bars of the system, the hole of the camera and the phone's own keyboard. */
@@ -139,7 +155,9 @@ public class Umobi extends Activity implements RustView.Does {
     if (on) m.showSoftInput(view, 0); else m.hideSoftInputFromWindow(view.getWindowToken(), 0);
   }
 
+  /** Rust says this with its first picture, and whenever the theme changes. */
   void around(String[] s) {
+    drawn = true; if (waits != null) { View w = waits; waits = null; w.postDelayed(() -> around.removeView(w), 120); }
     around.setBackgroundColor(Color.parseColor(s[0])); boolean light = s.length > 1 && s[1].equals("true");
     if (Build.VERSION.SDK_INT >= 30) { int m = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS; getWindow().getInsetsController().setSystemBarsAppearance(light ? m : 0, m); }
   }
