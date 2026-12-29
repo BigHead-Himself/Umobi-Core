@@ -86,9 +86,14 @@ impl<G: Ground> Screen<G> {
 
     /// Waits until a buffer is free: before the input is read, so that the picture has the newest one.
     pub fn acquire(&mut self) {
-        if let (None, Some((surface, _))) = (&self.next, &self.surface) {
+        let (None, Some((surface, _))) = (&self.next, &self.surface) else { return };
+        for _ in 0..2 {
             match surface.get_current_texture() {
-                wgpu::CurrentSurfaceTexture::Success(t) | wgpu::CurrentSurfaceTexture::Suboptimal(t) => self.next = Some(t),
+                wgpu::CurrentSurfaceTexture::Success(t) | wgpu::CurrentSurfaceTexture::Suboptimal(t) => {
+                    self.next = Some(t);
+                    return;
+                }
+                // The system has changed the window: it is there again after this.
                 _ => surface.configure(&self.device, &self.config),
             }
         }
@@ -106,13 +111,13 @@ impl<G: Ground> Screen<G> {
         d.clear();
     }
 
-    /// Hands over one picture.
-    pub fn draw(&mut self, ctx: &egui::Context, mut out: egui::FullOutput, scale: f32) {
+    /// Hands over one picture. False: there was no buffer for it, and it has to be drawn again.
+    pub fn draw(&mut self, ctx: &egui::Context, mut out: egui::FullOutput, scale: f32) -> bool {
         self.acquire();
         let Some(picture) = self.next.take() else {
             // Its textures are needed all the same.
             self.kept.push(std::mem::take(&mut out.textures_delta));
-            return;
+            return false;
         };
         for mut d in std::mem::take(&mut self.kept) {
             self.take(&mut d);
@@ -138,5 +143,6 @@ impl<G: Ground> Screen<G> {
         out.textures_delta.clear();
         self.queue.submit(first.into_iter().chain([encoder.finish()]));
         self.queue.present(picture);
+        true
     }
 }

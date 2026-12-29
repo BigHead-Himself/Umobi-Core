@@ -89,10 +89,12 @@ pub fn run<G: Ground + PartialEq + Send + 'static>(s: Start<G>) {
     let mut screen: Option<Screen<G>> = None;
     let (mut scale, mut paused, mut first) = (1.0f32, false, true);
     let mut next = f64::INFINITY;
+    let mut since = now();
     loop {
         let visible = screen.as_ref().is_some_and(Screen::visible) && !paused;
-        // Out of sight, only what other threads want is done now and then.
-        let wait = if visible { next.clamp(0.0, 3600.0) } else { 1.0 };
+        // Out of sight, only what other threads want is done now and then. A page that has just come into sight is drawn
+        // every second for a while: whatever got lost while everything started at once is there then.
+        let wait = if !visible { 1.0 } else { next.clamp(0.0, if now() - since < 20.0 { 1.0 } else { 3600.0 }) };
         let mut told = match rx.recv_timeout(Duration::from_secs_f64(wait)) {
             Ok(t) => vec![t],
             Err(RecvTimeoutError::Timeout) => vec![],
@@ -109,7 +111,7 @@ pub fn run<G: Ground + PartialEq + Send + 'static>(s: Start<G>) {
             for t in still_there(std::mem::take(&mut told)) {
                 match t {
                     Tell::Surface { ground, size, scale: s } => {
-                        scale = s;
+                        (scale, since) = (s, now());
                         let made = match &mut screen {
                             Some(have) if have.ground() == Some(&ground) => {
                                 have.resize(size);
@@ -153,15 +155,18 @@ pub fn run<G: Ground + PartialEq + Send + 'static>(s: Start<G>) {
                         phone.shell.look(look);
                     }
                     Tell::Open(app, kind) => phone.open(&app, &kind),
-                    Tell::Bell => bell.rung.store(false, Ordering::Release),
+                    // A swap: what an app said before it rang is there for the picture that follows.
+                    Tell::Bell => _ = bell.rung.swap(false, Ordering::AcqRel),
                 }
             }
         }
         let Some(s) = screen.as_mut().filter(|s| s.visible() && !paused) else { continue };
         let (out, again) = phone.frame(now());
         next = again;
-        s.draw(&phone.ctx, out, scale);
-        if first {
+        if !s.draw(&phone.ctx, out, scale) {
+            next = next.min(0.05);
+            log("a picture is drawn again");
+        } else if first {
             first = false;
             log(&format!("the first picture is there after {:.0} ms", (now() - began) * 1000.0));
         }
