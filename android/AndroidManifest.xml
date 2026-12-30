@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @PACKAGE@, @TITLE@ and @NAME@ are filled in by tools/umobi.sh -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="@PACKAGE@" android:versionCode="1" android:versionName="0.1.0">
+  <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+  <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <application android:label="@TITLE@" android:icon="@mipmap/icon" android:debuggable="@DEBUG@" android:hardwareAccelerated="true" android:extractNativeLibs="false" android:enableOnBackInvokedCallback="true" android:largeHeap="true">
+    <activity android:name="app.umobi.Umobi" android:exported="true" android:launchMode="singleTask" android:theme="@style/Page"
+        android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|smallestScreenSize|density|uiMode" android:windowSoftInputMode="adjustResize|stateAlwaysHidden">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <!-- Links between Umobi apps. The site that confirms them isn't there yet. -->
+      <intent-filter android:autoVerify="true">
+        <action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https" android:host="@NAME@.umobi.org"/>
+      </intent-filter>
+    </activity>
+    <provider android:name="app.umobi.Files" android:authorities="@PACKAGE@.files" android:exported="false" android:grantUriPermissions="true"/>
+  </application>
+</manifest>

@@ -1,0 +1,21 @@
+[package]
+name = "umobi-calendar"
+description = "Umobi Calendar: Calendar by itself"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "umobi_calendar"
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[features]
+demo = ["umobi/demo"]
+
+[dependencies]
+umobi.workspace = true
+umodo-calendar.workspace = true
+
+[package.metadata.umobi]
+title = "Umobi Calendar"

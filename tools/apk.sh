@@ -28,7 +28,7 @@ for d, _, fs in os.walk(sys.argv[2]):
 z.close()
 PY
 "$BT/zipalign" -f -P 16 4 "$b/unaligned.apk" "$b/aligned.apk"
-ks="$top/target/debug.keystore"
+ks="${KEYSTORE:-$top/target/debug.keystore}"
 [ -f "$ks" ] || "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$ks" -storepass android -keypass android -alias debug -dname "CN=Umobi Debug" -keyalg RSA -keysize 2048 -validity 10000 2>/dev/null
 apksigner sign --ks "$ks" --ks-pass pass:android --out "$out" "$b/aligned.apk"; rm -f "$out.idsig"
 echo "$out: $(stat -c %s "$out") bytes"

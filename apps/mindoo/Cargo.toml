@@ -1,0 +1,21 @@
+[package]
+name = "umobi-mindoo"
+description = "Umobi Mindoo: Mindoo by itself"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "umobi_mindoo"
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[features]
+demo = ["umobi/demo"]
+
+[dependencies]
+umobi.workspace = true
+umodo-mindoo.workspace = true
+
+[package.metadata.umobi]
+title = "Umobi Mindoo"
